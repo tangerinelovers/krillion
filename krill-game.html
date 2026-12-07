@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KRILL – daily climb</title>
+<style>
+:root{--bg:#eef3fb;--fg:#15203a;--mut:#5d6a88;--card:#ffffff;--line:#cfd8ea;
+--sky:linear-gradient(to top,#f6dcae 0%,#a9d4ff 40%,#5a7cf0 80%,#2b3a9a 100%);--stars:0;
+--common:#6d7588;--rare:#2f7de1;--legendary:#c78a00;--mythic:#8b4fd8;--krillion:#e0245e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070b18;--fg:#e8ecf6;--mut:#8b95b0;--card:#0f1730;--line:#223056;
+--sky:linear-gradient(to top,#3a2646 0%,#1b2a5e 40%,#0b1030 80%,#02030a 100%);--stars:.9;
+--common:#9aa3b8;--rare:#5ea0ff;--legendary:#f0b429;--mythic:#b383ff;--krillion:#ff4d86;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#070b18;--fg:#e8ecf6;--mut:#8b95b0;--card:#0f1730;--line:#223056;
+--sky:linear-gradient(to top,#3a2646 0%,#1b2a5e 40%,#0b1030 80%,#02030a 100%);--stars:.9;
+--common:#9aa3b8;--rare:#5ea0ff;--legendary:#f0b429;--mythic:#b383ff;--krillion:#ff4d86;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;min-height:100vh}
+main{max-width:700px;margin:0 auto;padding:24px 16px 70px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:1.1rem;letter-spacing:.35em;color:var(--krillion);margin:0}
+.meta{color:var(--mut);font-size:.8rem}
+.hide{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.big{font-size:1.6rem;font-weight:700;margin:0 0 8px}
+.mut{color:var(--mut);font-size:.88rem}
+.btn{padding:12px 22px;border-radius:10px;border:0;background:var(--krillion);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:96px 1fr;gap:16px}
+.track{position:sticky;top:12px;height:440px;border-radius:14px;overflow:hidden;background:var(--sky);border:1px solid var(--line)}
+.track::before{content:"";position:absolute;inset:0;opacity:var(--stars);
+background:radial-gradient(1.5px 1.5px at 20% 12%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 70% 6%,#fff 50%,transparent),radial-gradient(1px 1px at 45% 20%,#fff 50%,transparent),radial-gradient(1px 1px at 85% 24%,#fff 50%,transparent)}
+.zone{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.5);font-size:.58rem;letter-spacing:.1em;color:#fff;padding:2px 5px;text-shadow:0 1px 3px rgba(0,0,0,.7);transition:background .4s}
+.zone.on{background:rgba(255,255,255,.22)}
+.climber{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:1.7rem;filter:drop-shadow(0 0 8px var(--krillion));
+transition:bottom 1.6s cubic-bezier(.25,.85,.3,1)}
+.climber.reset{transition:none}
+.qn{font-size:.75rem;letter-spacing:.18em;color:var(--mut)}
+.q{font-size:1.4rem;font-weight:700;margin:2px 0 6px}
+.timer{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+.timer i{display:block;height:100%;width:100%;background:var(--krillion);transition:width 1s linear}
+.clock{color:var(--mut);font-size:.8rem;margin-bottom:10px}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:1rem}
+input:focus{outline:2px solid var(--krillion);outline-offset:1px}
+input:disabled{opacity:.5}
+.msg{min-height:1.5em;margin:8px 0;font-size:.85rem;color:var(--mut)}
+.result{border:2px solid var(--c);border-radius:14px;padding:18px;margin-top:10px;animation:pop .4s ease-out;text-align:center}
+.result .tn{font-size:1.9rem;font-weight:800;letter-spacing:.1em;color:var(--c)}
+.result.krillion{box-shadow:0 0 28px -4px var(--c)}
+.common{--c:var(--common)}.rare{--c:var(--rare)}.legendary{--c:var(--legendary)}.mythic{--c:var(--mythic)}.krillion{--c:var(--krillion)}.none{--c:var(--mut)}
+.score{font-size:3rem;font-weight:800;color:var(--krillion);line-height:1.1}
+.pl{display:grid;grid-template-columns:2rem 1fr auto;gap:6px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:.88rem}
+.pl .t{font-size:.7rem;letter-spacing:.1em;font-weight:700;color:var(--c);text-align:right}
+.pl small{display:block;color:var(--mut)}
+h3{margin:22px 0 6px;font-size:.78rem;letter-spacing:.2em;color:var(--mut)}
+.ans{margin:0 0 14px}
+.ans{border-top:1px solid var(--line);padding:12px 0;margin:0}
+.ans summary{cursor:pointer;font-weight:700;font-size:1rem;list-style:none;display:flex;align-items:baseline;gap:10px}
+.ans summary::-webkit-details-marker{display:none}
+.ans summary .mut{margin-left:auto;font-weight:400;font-size:.78rem}
+.ans summary::after{content:"▾";color:var(--mut);transition:transform .2s}
+.ans[open] summary::after{transform:rotate(180deg)}
+.ans .tg:first-of-type{margin-top:12px}
+.tg{display:flex;flex-wrap:wrap;gap:5px;align-items:baseline;margin:3px 0;font-size:.8rem}
+.tg b{font-size:.62rem;letter-spacing:.1em;color:var(--c);min-width:5.4rem}
+.tg span{padding:1px 7px;border-radius:99px;border:1px solid var(--line)}
+.tg span.me{border-color:var(--c);background:var(--c);color:#fff}
+.warn{border:1px dashed var(--krillion);color:var(--krillion);padding:10px;border-radius:10px;font-size:.8rem;margin-bottom:12px}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.result{animation:none}.climber,.timer i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>KRILL</h1><span class="meta" id="meta"></span></header>
+
+  <section class="card" id="intro">
+    <p class="big">Climb the rarer answers.</p>
+    <p class="mut">Each day has up to 7 questions. You get 30 seconds per question and one answer. The rarer your answer, the higher you land. Only 3 answers per question are Krillions, at the very top.</p>
+    <div id="warn"></div>
+    <button class="btn" id="start">START</button>
+  </section>
+
+  <div class="grid hide" id="game">
+    <div class="track" id="track" aria-hidden="true">
+      <div class="climber reset" id="climber">🦐</div>
+    </div>
+    <section>
+      <div class="qn" id="qn"></div>
+      <h2 class="q" id="q"></h2>
+      <div class="timer"><i id="bar"></i></div>
+      <div class="clock" id="clock"></div>
+      <div class="row">
+        <input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer…" aria-label="Your answer">
+        <button class="btn" id="go">LOCK IN</button>
+      </div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+      <div id="res"></div>
+    </section>
+  </div>
+
+  <section class="hide" id="final">
+    <div class="card" style="text-align:center">
+      <div class="mut">YOUR CLIMB</div>
+      <div class="score" id="tot"></div>
+      <div class="big" id="ttl"></div>
+      <div class="mut" id="sub"></div>
+    </div>
+    <h3>PLACINGS</h3>
+    <div class="card" id="pls"></div>
+    <h3>ALL ANSWERS</h3>
+    <div class="card" id="all"></div>
+  </section>
+</main>
+<script>
+/* ============================================================
+   EDIT HERE  ·  SETTINGS
+   ============================================================ */
+const SECONDS = 30;   // time per question
+const PER_DAY = 7;    // questions per day (uses as many as you have, up to this)
+const POINTS  = {common:5, rare:15, legendary:35, mythic:70, krillion:150}; // metres per tier
+
+/* ============================================================
+   EDIT HERE  ·  QUESTIONS
+   - Each question needs a title and 5 tiers. krillion = exactly 3.
+   - An answer is "Name" or ["Name","alias","another alias"].
+   - Optional date:"YYYY-MM-DD" pins a question to that day.
+     Questions without a date rotate automatically each day.
+   ============================================================ */
+const QUESTIONS = [
+  {
+    q: "Name a fruit",
+    common:    ["Apple","Banana","Orange","Grape","Strawberry","Watermelon","Mango","Pineapple","Lemon","Peach","Pear","Cherry"],
+    rare:      ["Blueberry","Raspberry","Kiwi","Coconut","Plum","Apricot","Pomegranate","Papaya","Lime"],
+    legendary: ["Grapefruit","Fig","Blackberry","Cantaloupe",["Passion fruit","passionfruit"],"Guava","Lychee",["Dragon fruit","dragonfruit"],"Cranberry"],
+    mythic:    ["Persimmon",["Starfruit","star fruit"],"Mulberry","Gooseberry","Jackfruit","Durian","Rambutan","Mangosteen","Kumquat","Quince"],
+    krillion:  ["Pawpaw","Salak","Jabuticaba"]
+  },
+  {
+    q: "Name an active airline",
+    common: [["American Airlines","American"],["Delta Air Lines","Delta","Delta Airlines"],["United Airlines","United"],["Southwest Airlines","Southwest"],"British Airways","Lufthansa","Air France","Emirates",["Qatar Airways","Qatar"],"Singapore Airlines",["Japan Airlines","JAL"],["All Nippon Airways","ANA"],"Qantas","Air Canada",["KLM Royal Dutch Airlines","KLM"],"Ryanair","easyJet",["JetBlue Airways","JetBlue"],["Alaska Airlines","Alaska"],["Frontier Airlines","Frontier"],["Turkish Airlines","Turkish"],["Cathay Pacific","Cathay"],"Korean Air",["Etihad Airways","Etihad"],"Virgin Atlantic",["Swiss International Air Lines","SWISS","Swiss"],"Iberia","Air India","China Southern Airlines","China Eastern Airlines","Air China"],
+    rare: ["Aer Lingus","Aeromexico","Air New Zealand","Asiana Airlines","Austrian Airlines","Avianca",["Azul Brazilian Airlines","Azul"],"Bangkok Airways","Brussels Airlines","Cebu Pacific",["Copa Airlines","Copa"],"El Al","Ethiopian Airlines","EVA Air","China Airlines","Finnair","Garuda Indonesia",["Gol Linhas Aereas","Gol"],"Hawaiian Airlines","IndiGo","ITA Airways",["Jet2.com","Jet2"],["Jetstar Airways","Jetstar"],"Kenya Airways",["LATAM Airlines","LATAM"],["LOT Polish Airlines","LOT"],"Malaysia Airlines",["Norwegian Air Shuttle","Norwegian"],"Peach Aviation","Philippine Airlines","Royal Air Maroc","Royal Jordanian","Saudia",["Scandinavian Airlines","SAS"],"Scoot","South African Airways","Sun Country Airlines","TAP Air Portugal",["Thai Airways","Thai"],"TUI Airways","Vietnam Airlines","Virgin Australia","Akasa Air","Volaris","Vueling","WestJet","Wizz Air","Allegiant Air","Breeze Airways","Avelo Airlines","AirAsia","AirAsia X","Icelandair","Porter Airlines","Flair Airlines","Air Transat","Canadian North","Condor","Eurowings","Transavia","Aegean Airlines","Gulf Air","Oman Air","Kuwait Airways","EgyptAir","SriLankan Airlines",["Pakistan International Airlines","PIA"],"Aeroflot"],
+    legendary: ["Croatia Airlines","Air Serbia","airBaltic","TAROM","Bulgaria Air","Air Europa","Binter Canarias","Volotea","Edelweiss Air","Helvetic Airways","Luxair","KM Malta Airlines","Cyprus Airways","Smartwings","Neos","Air Dolomiti","Air Corsica","French Bee","Air Caraibes","Air Austral","Air Tahiti Nui","Air Tahiti","Fiji Airways","Air Niugini","Solomon Airlines","Aircalin","Nauru Airlines",["Regional Express","Rex"],"Alliance Airlines","Air North","Pacific Coastal Airlines","Bearskin Airlines","Perimeter Aviation","Calm Air",["SkyWest Airlines","SkyWest"],"Republic Airways","Envoy Air","Endeavor Air","PSA Airlines","Piedmont Airlines","Mesa Airlines","Horizon Air","Cape Air","Boutique Air","Southern Airways Express","Contour Airlines","JSX","Aero","Blade","NetJets","VistaJet","Flexjet","Wheels Up","XO","Sentient Jet","Omni Air International","Atlas Air","Kalitta Air","National Airlines","Eastern Airlines",["Global Crossing Airlines","GlobalX"],"World Atlantic Airlines",["Viva Aerobus","Viva"],"Mexicana de Aviacion","TAR Aerolineas","Caribbean Airlines","Cayman Airways","Bahamasair","interCaribbean Airways","Winair","LIAT 2020","Arajet","Sansa Airlines","Tropic Air","Maya Island Air","Aerolineas Argentinas","Flybondi","JetSMART","Sky Airline",["Boliviana de Aviacion","BoA"],"EcoJet","Paranair","Satena","Wingo","Clic","Conviasa","Laser Airlines","Avior Airlines","Surinam Airways","Trans Guyana Airways","Hainan Airlines","XiamenAir","Shenzhen Airlines","Sichuan Airlines","Spring Airlines","Juneyao Air","Shandong Airlines","Tianjin Airlines","Capital Airlines","Lucky Air","Loong Air",["STARLUX Airlines","Starlux"],"Mandarin Airlines","Uni Air","HK Express","Greater Bay Airlines","Air Macau","Jeju Air","Jin Air","T'way Air","Air Busan","Air Premia","Skymark Airlines","StarFlyer","Solaseed Air","Air Do","Jetstar Japan",["ZIPAIR Tokyo","Zipair"],"Fuji Dream Airlines",["VietJet Air","Vietjet"],"Bamboo Airways","Vietravel Airlines","Thai AirAsia","Nok Air","Thai Lion Air","Thai Vietjet Air","Lion Air","Batik Air","Citilink","Super Air Jet","Wings Air","Sriwijaya Air","Pelita Air","TransNusa","Firefly","MASwings","Royal Brunei Airlines","Philippines AirAsia","Cebgo","PAL Express","Royal Air Philippines","AirSWIFT","SpiceJet","Air India Express","Alliance Air","Star Air","Fly91","Biman Bangladesh Airlines","US-Bangla Airlines","Novoair","Air Astra","Nepal Airlines","Buddha Air","Yeti Airlines","Shree Airlines","Drukair","Bhutan Airlines","Maldivian",["Villa Air","Flyme"],"Trans Maldivian Airways","Air Astana","FlyArystan","SCAT Airlines","Qazaq Air","Uzbekistan Airways","Centrum Air","Qanot Sharq",["Azerbaijan Airlines","AZAL"],"Georgian Airways","FlyOne Armenia","Turkmenistan Airlines","Somon Air","TezJet",["MIAT Mongolian Airlines","MIAT"],"Hunnu Air","Aero Mongolia","Mahan Air","Iran Air","Iran Aseman Airlines","Kish Air","Qeshm Air","Iraqi Airways","Fly Baghdad",["Middle East Airlines","MEA"],"Syrian Air","Cham Wings Airlines","Yemenia","flynas","flyadeal","Riyadh Air","flydubai","Air Arabia","SalamAir","Jazeera Airways","Arkia","Israir",["Pegasus Airlines","Pegasus"],"SunExpress",["AJet","AnadoluJet"],"Corendon Airlines","Freebird Airlines","Tailwind Airlines","Southwind Airlines","Air Cairo","Nile Air","Nesma Airlines","Tunisair","Nouvelair","Air Algerie","Tassili Airlines","Libyan Airlines","Afriqiyah Airways","Air Tanzania","Precision Air","Coastal Aviation","Auric Air","RwandAir","Uganda Airlines","Jambojet","Safarilink Aviation","Airkenya","Fly540","Air Seychelles","Air Mauritius","Air Madagascar","Ewa Air","TAAG Angola Airlines","Air Botswana","Airlink","FlySafair","Lift","CemAir","Federal Airlines","Proflight Zambia","Malawi Airlines","LAM Mozambique Airlines","FlyNamibia","Air Cote d'Ivoire","Air Senegal","ASKY Airlines","Air Peace","Ibom Air","Arik Air","Overland Airways","Max Air","Africa World Airlines","Passion Air","Camair-Co","Ceiba Intercontinental","Afrijet","Cabo Verde Airlines","Mauritania Airlines","S7 Airlines","Ural Airlines","Pobeda","Rossiya Airlines","Utair","Nordwind Airlines","Azur Air","Red Wings Airlines","Smartavia","Yakutia Airlines","Aurora","Belavia"],
+    mythic: ["Loganair","Eastern Airways","Aurigny","Blue Islands","Isles of Scilly Skybus","Bristow Helicopters","CHC Helicopter","Titan Airways","SaxonAir","2Excel Aviation","Hi Fly","EuroAtlantic Airways","White Airways","Sevenair","Privilege Style","Plus Ultra","World2Fly","Iberojet","Swiftair","AlbaStar","Canaryfly","Chalair Aviation","Twin Jet","Amelia International","Air Saint-Pierre","Air Caledonie","Air Moana","St Barth Commuter","Tradewind Aviation","Air Sunshine","Anguilla Air Services","SVG Air","Mustique Airways","Western Air","Flamingo Air","Pineapple Air","Southern Air Charter","Makers Air","Tropic Ocean Airways","Aztec Airways","AerCaribe","Helicol","Aerus","Calafia Airlines","Magnicharters","Air Century","Sunrise Airways","Caicos Express Airways",["LADE","Lineas Aereas del Estado"],"American Jet",["DAP","Aerovias DAP"],"Star Peru","ATSA Airlines","Aeroregional","Abaete Aviacao","Total Linhas Aereas","Sideral Linhas Aereas","Bering Air","Grant Aviation","Wright Air Service","Warbelow's Air Ventures","Everts Air","Taquan Air","Kenmore Air","San Juan Airlines","Mokulele Airlines","Makani Kai Air","Grand Canyon Airlines","Papillon Grand Canyon Helicopters","Summit Air","Air Tindi","Buffalo Airways","Wasaya Airways","North Star Air","Keewatin Air","Chrono Aviation","Nolinor Aviation","PAL Airlines","Exploits Valley Air Services","Air Creebec","Air Inuit","Pascan Aviation","Harbour Air","Seair Seaplanes","Helijet","Wideroe",["Danish Air Transport","DAT"],"Alsie Express","Sun-Air of Scandinavia","Atlantic Airways","Air Greenland",["Eagle Air Iceland","Ernir"],["Braathens Regional Airlines","BRA"],"Jonair","NyxAir","KlasJet","GetJet Airlines","Avion Express","SmartLynx Airlines","Enter Air","Buzz","SprintAir","Carpatair","Dan Air","HiSky","Electra Airways","Sky Express","Olympic Air","Marathon Airlines","Trade Air","ETF Airways","Air Montenegro","Maleth-Aero","Comlux","Nomad Aviation","Zimex Aviation","GlobeAir","Private Wings","Sundair","German Airways","ASL Airlines","TUI fly","Corendon Dutch Airlines","Luxaviation","SkyAlps","Aeroitalia","Sirio","Air Chathams","Sounds Air","Barrier Air","Stewart Island Flights","Sharp Airlines","Skytrans","Airnorth","National Jet Express","Network Aviation","Skippers Aviation","King Island Airlines","Hevilift","PNG Air",["Mission Aviation Fellowship","MAF"],"Susi Air","Trigana Air","Airfast Indonesia","Berjaya Air","Sabah Air","Cambodia Angkor Air","Sky Angkor Airlines","Lao Airlines","Myanmar National Airlines","Air KBZ","Mann Yadanarpon Airlines","Golden Myanmar Airlines","INAEC Aviation","Pawan Hans","Global Vectra Helicorp","TajAir","Cinnamon Air","FitsAir","Manta Air","Tara Air","Sita Air","Simrik Airlines","Oriental Air Bridge","Amakusa Airlines","Ryukyu Air Commuter","Japan Transocean Air","Ibex Airlines","Hokkaido Air System","New Central Airservice","Aero K","Royal Jet","Abu Dhabi Aviation","Falcon Aviation Services","Qatar Executive","Gulf Helicopters","Jordan Aviation","Arab Wings","RayaJet","Petroleum Air Services","Solenta Aviation","ExecuJet","Wilderness Air","Mack Air","Westair Aviation","Flightlink","Regional Air Services","As Salaam Air","Phoenix Aviation","Astral Aviation","African Express Airways","Daallo Airlines","Jubba Airways","Air Djibouti","Eritrean Airlines","Badr Airlines","Tarco Aviation","Trans Air Congo","Congo Airways","Gomair","Air Burkina","Sky Mali","Niger Airlines","Caverton Helicopters","Aero Contractors","ValueJet","United Nigeria Airlines","Green Africa Airways","Transair","Arc en Ciel Airlines","STP Airways","Heli-Union"],
+    krillion: ["Aerolineas Sosa",["Air Loyaute","Air Loyauté"],"Norlandair"]
+  }
+  /* COPY THIS TEMPLATE FOR EACH NEW QUESTION:
+  ,{
+    // date: "2026-12-08",
+    q: "Name …",
+    common: [], rare: [], legendary: [], mythic: [],
+    krillion: ["", "", ""]
+  }
+  */
+];
+
+/* ============================================================
+   ENGINE (no need to edit below)
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const ORDER = ["common","rare","legendary","mythic","krillion"];
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/^the /,"").replace(/\s+/g," ").trim();
+const now = new Date();
+const key = now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+const dayNo = Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate()) - new Date(2026,0,1))/864e5);
+
+function todays(){
+  const out = QUESTIONS.filter(x => x.date === key).slice(0, PER_DAY);
+  const pool = QUESTIONS.filter(x => !x.date);
+  for (let i = 0; out.length < PER_DAY && i < pool.length; i++)
+    out.push(pool[(((dayNo * PER_DAY + i) % pool.length) + pool.length) % pool.length]);
+  return out;
+}
+const DAY = todays().map(x => {
+  const map = new Map(); let n = 0;
+  ORDER.forEach((t,ti) => (x[t]||[]).forEach((a,j,arr) => {
+    const names = Array.isArray(a) ? a : [a];
+    names.forEach(nm => map.set(norm(nm), {name:names[0], tier:t, ti, j, len:arr.length, pos:n}));
+    n++;
+  }));
+  return {x, map, total:n};
+});
+let cur = 0, left = SECONDS, tick = null, locked = false;
+const results = [];
+
+const fmt = s => "0:"+String(s).padStart(2,"0");
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+function landing(h){ // % height for a tier landing
+  const within = h.len > 1 ? h.j/(h.len-1) : .5;
+  return (h.ti*20 + 2 + within*14) * .93;
+}
+function setClimber(pct, animate){
+  const c = $("climber");
+  c.classList.toggle("reset", !animate);
+  c.style.bottom = pct + "%";
+  if (!animate) void c.offsetWidth;
+}
+function showQuestion(){
+  const d = DAY[cur]; locked = false; left = SECONDS;
+  $("qn").textContent = "QUESTION "+(cur+1)+" OF "+DAY.length;
+  $("q").textContent = d.x.q; $("res").innerHTML = ""; $("msg").textContent = "";
+  $("in").disabled = false; $("in").value = ""; $("go").disabled = false;
+  document.querySelectorAll(".zone").forEach(z => z.classList.remove("on"));
+  setClimber(0, false);
+  paint(); $("in").focus();
+  clearInterval(tick);
+  tick = setInterval(() => { left--; paint(); if (left <= 0) settle(null); }, 1000);
+}
+function paint(){ $("clock").textContent = fmt(Math.max(left,0))+" left"; $("bar").style.width = (Math.max(left,0)/SECONDS*100)+"%"; }
+
+function settle(hit){
+  if (locked) return; locked = true; clearInterval(tick);
+  const d = DAY[cur];
+  $("in").disabled = true; $("go").disabled = true; $("msg").textContent = "";
+  const r = hit
+    ? {q:d.x.q, pick:hit.name, tier:hit.tier, pts:POINTS[hit.tier], place:d.total - hit.pos, total:d.total}
+    : {q:d.x.q, pick:null, tier:"none", pts:0, place:null, total:d.total};
+  results.push(r);
+  if (hit){
+    document.querySelectorAll(".zone")[hit.ti].classList.add("on");
+    setClimber(landing(hit), true);
+  }
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(() => {
+    const box = el("div", "result " + r.tier);
+    box.append(el("div", "mut", hit ? "YOU LANDED ON" : "TIME’S UP"));
+    box.append(el("div", "tn", hit ? r.tier.toUpperCase() : "NO ANSWER"));
+    box.append(el("div", "", hit ? r.pick+" · +"+r.pts+" m · placing #"+r.place+" of "+r.total : "You stayed at base camp. +0 m"));
+    const last = cur === DAY.length - 1;
+    const nx = el("button", "btn", last ? "SEE RESULTS" : "NEXT QUESTION");
+    nx.style.marginTop = "14px"; nx.onclick = () => last ? finish() : (cur++, showQuestion());
+    box.append(nx); $("res").append(box); nx.focus();
+  }, hit && !reduce ? 1750 : 150);
+}
+function guess(){
+  if (locked) return;
+  const v = $("in").value; $("in").value = "";
+  if (!norm(v)){ return; }
+  const hit = DAY[cur].map.get(norm(v));
+  if (!hit){ $("msg").textContent = "Not on the list. Try another."; $("in").focus(); return; }
+  settle(hit);
+}
+
+function finish(){
+  $("game").classList.add("hide"); $("final").classList.remove("hide");
+  const total = results.reduce((s,r) => s + r.pts, 0);
+  const pct = total / (POINTS.krillion * results.length);
+  const title = pct < .15 ? "Base camp" : pct < .35 ? "Hiker" : pct < .55 ? "Climber" : pct < .8 ? "Alpinist" : "Summiteer";
+  $("tot").textContent = total + " m"; $("ttl").textContent = title;
+  const kr = results.filter(r => r.tier === "krillion").length;
+  $("sub").textContent = kr + " Krillion" + (kr === 1 ? "" : "s") + " found · " + results.filter(r => r.pick).length + " of " + results.length + " answered";
+  results.forEach((r,i) => {
+    const row = el("div", "pl " + r.tier);
+    row.append(el("span", "", "Q"+(i+1)));
+    const mid = el("span", "", r.pick || "No answer"); mid.append(el("small", "", r.q + (r.place ? " · placing #"+r.place+" of "+r.total : "")));
+    row.append(mid, el("span", "t", r.pick ? r.tier.toUpperCase()+" +"+r.pts : "—"));
+    $("pls").append(row);
+  });
+  DAY.forEach((d,i) => {
+    const box = el("details", "ans"); const sm = el("summary", ""); sm.append(el("span", "", "Q"+(i+1)+". "+d.x.q), el("span", "mut", results[i] && results[i].pick ? "you: "+results[i].pick : "no answer")); box.append(sm);
+    const mine = results[i] && results[i].pick;
+    ORDER.slice().reverse().forEach(t => {
+      const list = d.x[t] || []; if (!list.length) return;
+      const g = el("div", "tg " + t); g.append(el("b", "", t.toUpperCase()));
+      list.forEach(a => { const nm = Array.isArray(a) ? a[0] : a; g.append(el("span", nm === mine ? "me" : "", nm)); });
+      box.append(g);
+    });
+    $("all").append(box);
+  });
+  scrollTo(0, 0);
+}
+
+/* ---- setup ---- */
+ORDER.forEach((t,i) => {
+  const z = el("div", "zone", t.toUpperCase()); z.style.top = (100-(i+1)*20)+"%"; $("track").append(z);
+});
+$("meta").textContent = "Day "+(dayNo+1)+" · "+now.toLocaleDateString(undefined,{month:"short",day:"numeric"});
+if (!DAY.length || !DAY[0].total){
+  $("warn").innerHTML = '<div class="warn">Template mode: add your questions to the QUESTIONS list in the file.</div>';
+  $("start").disabled = true;
+}
+$("start").onclick = () => { $("intro").classList.add("hide"); $("game").classList.remove("hide"); showQuestion(); };
+$("go").onclick = guess;
+$("in").addEventListener("keydown", e => { if (e.key === "Enter") guess(); });
+</script>
+</body>
+</html>
